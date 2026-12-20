@@ -1,7 +1,7 @@
 # Stay: custom level and times in the week
 
 Date: 2026-12-20  
-Status: Draft
+Status: Implemented
 
 Mockup: [`assets/2026-12-20-stay-custom-level/index.html`](assets/2026-12-20-stay-custom-level/index.html)
 (open it in a browser; the bottom bar switches between desktop and mobile width

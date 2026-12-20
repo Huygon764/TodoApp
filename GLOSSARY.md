@@ -25,7 +25,8 @@ The daily countdown of time not spent running away.
 _Avoid_: seat, work time, focus
 
 **Level**:
-The hours Stay asks of a day: 6, 8 or 12.
+The hours Stay asks of a day: 6, 8, 12, or a custom value from 1 to 16 hours
+in half-hour steps.
 
 **Escape**:
 A pause to run away (phone, sleep). Counted.

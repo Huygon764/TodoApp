@@ -1,4 +1,5 @@
-export type StayLevel = 6 | 8 | 12;
+/** Hours Stay asks of a day: 1 to 16, in half-hour steps. */
+export type StayLevel = number;
 export type StayStatus = "idle" | "running" | "paused" | "done";
 export type StayPauseReason = "escape" | "out";
 

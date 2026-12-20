@@ -2,6 +2,8 @@ import { test, expect } from "bun:test";
 import {
   formatClock,
   formatHm,
+  formatLevel,
+  formatShortHm,
   serverOffsetMs,
   stayOutMs,
   stayReachedZero,
@@ -135,4 +137,26 @@ test("an empty week gives seven empty columns", () => {
   const cols = weekColumns([], T0);
   expect(cols).toHaveLength(7);
   expect(weekReached(cols)).toBe(0);
+});
+
+test("levels read as 8h or 7h30; short times as 6h12, 8h or 45m", () => {
+  expect(formatLevel(8)).toBe("8h");
+  expect(formatLevel(7.5)).toBe("7h30");
+  expect(formatLevel(1)).toBe("1h");
+  expect(formatShortHm(6 * H + 12 * 60_000 + 59_000)).toBe("6h12");
+  expect(formatShortHm(8 * H)).toBe("8h");
+  expect(formatShortHm(45 * 60_000)).toBe("45m");
+});
+
+test("columns carry the time stayed and level; a day not started is not started", () => {
+  const week = [
+    day({ date: "2026-11-23", status: "idle", closed: true, level: 7.5, stayedMs: 6 * H }),
+    day({ date: "2026-11-24", status: "running", level: 7.5, runningSince: new Date(T0).toISOString() }),
+  ];
+  const cols = weekColumns(week, T0 + 2 * H);
+  expect(cols[0]).toMatchObject({ started: true, closed: true, stayedMs: 6 * H, level: 7.5, share: 0.8 });
+  expect(cols[1]).toMatchObject({ started: true, stayedMs: 2 * H, level: 7.5 });
+  expect(cols[2]).toMatchObject({ started: false, level: null, stayedMs: 0 });
+  const idleToday = weekColumns([day({ date: "2026-11-24" })], T0);
+  expect(idleToday[1]).toMatchObject({ started: false, isToday: true });
 });

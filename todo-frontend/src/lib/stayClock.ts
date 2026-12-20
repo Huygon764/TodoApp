@@ -1,7 +1,11 @@
 import type { StayDayView, StayLevel } from "@/types/stay";
 
 export const HOUR_MS = 3_600_000;
+/** The preset levels; any other level from 1 to 16 hours in half hours is custom. */
 export const STAY_LEVELS: readonly StayLevel[] = [6, 8, 12];
+export const STAY_LEVEL_MIN = 1;
+export const STAY_LEVEL_MAX = 16;
+export const STAY_LEVEL_STEP = 0.5;
 
 /** Server clock minus local clock; add it to Date.now() to get server time. */
 export function serverOffsetMs(serverNow: string, localNowMs: number): number {
@@ -64,6 +68,20 @@ export function formatHm(valueMs: number): string {
   return h ? `${h}h ${String(m).padStart(2, "0")}m` : `${m}m`;
 }
 
+/** A level in hours as "8h" or "7h30". */
+export function formatLevel(level: StayLevel): string {
+  return formatShortHm(level * HOUR_MS);
+}
+
+/** "6h12", "8h" or "45m"; floors to whole minutes. */
+export function formatShortHm(valueMs: number): string {
+  const totalMin = Math.floor(Math.max(0, valueMs) / 60_000);
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  if (!h) return `${m}m`;
+  return m ? `${h}h${String(m).padStart(2, "0")}` : `${h}h`;
+}
+
 export interface WeekColumn {
   /** Index 0 = Monday. */
   index: number;
@@ -73,6 +91,12 @@ export interface WeekColumn {
   isToday: boolean;
   /** A day after today: drawn empty. */
   future: boolean;
+  /** Started at some point (running, paused, done or closed). */
+  started: boolean;
+  closed: boolean;
+  stayedMs: number;
+  /** null when the day has no record. */
+  level: StayLevel | null;
 }
 
 const DAY_MS = 86_400_000;
@@ -115,6 +139,10 @@ export function weekColumns(week: StayDayView[], nowMs: number): WeekColumn[] {
         reached: false,
         isToday: false,
         future: i > todayIndex,
+        started: false,
+        closed: false,
+        stayedMs: 0,
+        level: null,
       });
       continue;
     }
@@ -131,6 +159,10 @@ export function weekColumns(week: StayDayView[], nowMs: number): WeekColumn[] {
       reached: day.status === "done" || share >= 1,
       isToday,
       future: false,
+      started: day.status !== "idle" || day.closed,
+      closed: day.closed,
+      stayedMs: isToday ? stayStayedMs(day, nowMs) : day.stayedMs,
+      level: day.level,
     });
   }
   return cols;

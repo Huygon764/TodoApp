@@ -1,4 +1,5 @@
 import { body, param, query } from "express-validator";
+import { isStayLevel } from "../services/stayLogic.js";
 import {
   MAX_TITLE_LENGTH,
   MAX_NAME_LENGTH,
@@ -403,11 +404,8 @@ export const validateStayPauseBody = [
 
 export const validateStayLevelBody = [
   body("level")
-    .isInt()
-    .bail()
-    .toInt()
-    .isIn([6, 8, 12])
-    .withMessage("level must be 6, 8 or 12"),
+    .custom(isStayLevel)
+    .withMessage("level must be 1 to 16 hours in half-hour steps"),
 ];
 
 export const validatePomodoroSettingsBody = [

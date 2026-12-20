@@ -278,7 +278,7 @@
   },
   "stay": {
     "name": "Stay",
-    "chipDone": "{{level}}h xong",
+    "chipDone": "{{level}} xong",
     "menuDone": "xong",
     "openTimers": "Mở Stay và Pomodoro",
     "stripEscapes": "{{n}} Escape",
@@ -287,11 +287,11 @@
       "8": "Hôm nay đi loanh quanh",
       "12": "Ở nhà cả ngày"
     },
-    "ofLevel": "trên {{level}}h",
+    "ofLevel": "trên {{level}}",
     "staying": "đang ở lại",
     "escaped": "Escape",
     "out": "Out",
-    "stayed": "đã ở lại {{level}}h",
+    "stayed": "đã ở lại {{level}}",
     "metaStayed": "đã ở lại",
     "metaEscapes_other": "Escape",
     "metaOut": "Out",
@@ -307,7 +307,17 @@
     "reached": "đạt {{n}} trên 7",
     "today": "Hôm nay",
     "weekdays": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
-    "doneToast_other": "Stay xong. {{level}}h, {{count}} Escape."
+    "weekdaysLong": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+    "custom": "Tuỳ chỉnh",
+    "set": "Đặt",
+    "lessLevel": "Bớt",
+    "moreLevel": "Thêm",
+    "dayOf": "{{stayed}} trên {{level}}",
+    "dayEscapes_other": "{{count}} Escape",
+    "dayReached": "đạt",
+    "dayClosed": "đã đóng",
+    "dayNotStarted": "chưa bắt đầu",
+    "doneToast_other": "Stay xong. {{level}}, {{count}} Escape."
   },
   "pomodoro": {
     "name": "Pomodoro",

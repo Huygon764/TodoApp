@@ -1,12 +1,24 @@
 import { conflict } from "../utils/appError.js";
 import { zonedMidnightMs, addDays } from "../utils/zonedTime.js";
 
-export type StayLevel = 6 | 8 | 12;
+/** Hours Stay asks of a day: 1 to 16, in half-hour steps. */
+export type StayLevel = number;
 export type StayStatus = "idle" | "running" | "paused" | "done";
 export type StayPauseReason = "escape" | "out";
 
 export const STAY_LEVELS: readonly StayLevel[] = [6, 8, 12];
 export const DEFAULT_STAY_LEVEL: StayLevel = 8;
+export const STAY_LEVEL_MIN = 1;
+export const STAY_LEVEL_MAX = 16;
+
+export function isStayLevel(value: unknown): value is StayLevel {
+  return (
+    typeof value === "number" &&
+    value >= STAY_LEVEL_MIN &&
+    value <= STAY_LEVEL_MAX &&
+    Number.isInteger(value * 2)
+  );
+}
 const HOUR_MS = 3_600_000;
 
 export interface StayData {

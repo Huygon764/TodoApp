@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useNow, useStay } from "@/hooks/useStay";
 import { usePomodoro } from "@/hooks/usePomodoro";
 import { useTimer } from "@/hooks/useTimer";
-import { stayReachedZero, stayRemainingMs } from "@/lib/stayClock";
+import { formatLevel, stayReachedZero, stayRemainingMs } from "@/lib/stayClock";
 import { pomodoroPaused, pomodoroPhaseEnded } from "@/lib/pomodoroClock";
 import { timerAlertStep, type TimerAlertMemory } from "@/lib/timerAlert";
 import { playSound, playSoundRepeated, stopRepeatedSound } from "@/lib/sounds";
@@ -59,7 +59,7 @@ export function useTimerAlerts() {
     stayFired.current = key;
     if (stayArmed.current === key) {
       playSound("rest-start");
-      showToast(t("stay.doneToast", { count: stayDay.escapes, level: stayDay.level }));
+      showToast(t("stay.doneToast", { count: stayDay.escapes, level: formatLevel(stayDay.level) }));
     }
     void refetchStay();
     // Not cleared on re-run: this effect re-runs every tick and would cancel it.

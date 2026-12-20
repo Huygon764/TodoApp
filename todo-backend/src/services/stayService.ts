@@ -3,6 +3,7 @@ import type { IStayDayDocument } from "../types/index.js";
 import { formatDateInTimeZone } from "../utils/datePeriod.js";
 import { dateRange, mondayOf } from "../utils/zonedTime.js";
 import {
+  DEFAULT_STAY_LEVEL,
   idleDay,
   settleDay,
   toView,
@@ -75,9 +76,13 @@ export async function runStay(
   const byDate = new Map<string, IStayDayDocument>(docs.map((d) => [d.date, d]));
 
   if (!byDate.has(today)) {
+    // A new day starts at the level of the most recent earlier day.
+    const last = await StayDay.findOne({ userId, date: { $lt: today } })
+      .sort({ date: -1 })
+      .select("level");
     const created = await StayDay.findOneAndUpdate(
       { userId, date: today },
-      { $setOnInsert: { level: 8, status: "idle" } },
+      { $setOnInsert: { level: last?.level ?? DEFAULT_STAY_LEVEL, status: "idle" } },
       { upsert: true, new: true, setDefaultsOnInsert: true },
     );
     byDate.set(today, created!);

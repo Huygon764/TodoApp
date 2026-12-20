@@ -4,7 +4,7 @@ import {
 } from "../models/index.js";
 import { Types, type Model } from "mongoose";
 import { formatDateInTimeZone } from "../utils/datePeriod.js";
-import { idleDay, settleDay, type StayData } from "./stayLogic.js";
+import { idleDay, isStayLevel, settleDay, type StayData } from "./stayLogic.js";
 
 export const EXPORT_VERSION = 1;
 
@@ -150,6 +150,10 @@ export function validateImportPayload(
     if (!inRange(ps.workMin, 120) || !inRange(ps.restMin, 60)) {
       return { ok: false, error: "pomodoroSettings out of range" };
     }
+  }
+  const stayDays = data.stayDays as { level?: unknown }[] | undefined;
+  if (stayDays?.some((d) => d?.level !== undefined && !isStayLevel(d.level))) {
+    return { ok: false, error: "stayDays level out of range" };
   }
   return { ok: true };
 }

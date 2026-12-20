@@ -9,6 +9,7 @@ import {
   toView,
   stayedAt,
   levelMs,
+  isStayLevel,
 } from "./stayLogic.js";
 import { zonedMidnightMs, mondayOf, addDays } from "../utils/zonedTime.js";
 
@@ -141,6 +142,24 @@ test("level down to a lower level than stayed ends the day as done", () => {
   expect(done.levelChanges).toEqual([
     { at: at(7 * H + 30 * M), from: 8, to: 6 },
   ]);
+});
+
+test("a custom level is 1 to 16 hours in half-hour steps", () => {
+  for (const ok of [1, 6, 7.5, 8, 12, 15.5, 16]) expect(isStayLevel(ok)).toBe(true);
+  for (const bad of [0.5, 16.5, 7.25, 0, -1, "8", null, Number.NaN]) {
+    expect(isStayLevel(bad)).toBe(false);
+  }
+});
+
+test("a 7h30 level counts down 7h30 and goes down by half hours after Start", () => {
+  let d = startDay(changeLevel(idleDay(DAY), 7.5, T0), T0);
+  expect(settleDay(d, at(7 * H + 29 * M), TZ, DAY).status).toBe("running");
+  expect(() => changeLevel(d, 8, at(H))).toThrow(); // up refused
+  d = changeLevel(d, 6.5, at(H));
+  expect(d.level).toBe(6.5);
+  const done = settleDay(d, at(7 * H), TZ, DAY);
+  expect(done.status).toBe("done");
+  expect(done.stayedMs).toBe(6 * H + 30 * M);
 });
 
 test("level down while still short of the new level keeps counting", () => {

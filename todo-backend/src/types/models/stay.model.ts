@@ -3,7 +3,7 @@ import type { Document, Types } from "mongoose";
 export interface IStayDay {
   userId: Types.ObjectId;
   date: string; // YYYY-MM-DD in the user's timezone
-  level: 6 | 8 | 12;
+  level: number;
   status: "idle" | "running" | "paused" | "done";
   stayedMs: number;
   runningSince: Date | null;
@@ -11,7 +11,7 @@ export interface IStayDay {
   pausedSince: Date | null;
   escapes: number;
   outMs: number;
-  levelChanges: { at: Date; from: 6 | 8 | 12; to: 6 | 8 | 12 }[];
+  levelChanges: { at: Date; from: number; to: number }[];
   doneAt: Date | null;
   startedAt: Date | null;
   createdAt: Date;

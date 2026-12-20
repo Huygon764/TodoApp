@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { StateDot } from "@/components/stay/StateDot";
 import { useTimerSummary } from "@/hooks/useTimerSummary";
+import { formatLevel } from "@/lib/stayClock";
 import type { TimerTab } from "@/components/stay/StayPomodoroModal";
 
 interface TimerEntryProps {
@@ -19,7 +20,7 @@ export function StayChip({ onOpen }: TimerEntryProps) {
     stay.status === "idle"
       ? t("stay.name")
       : stay.status === "done"
-        ? t("stay.chipDone", { level: stay.level })
+        ? t("stay.chipDone", { level: formatLevel(stay.level) })
         : stay.clock;
 
   return (

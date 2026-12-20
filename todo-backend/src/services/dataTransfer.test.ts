@@ -149,3 +149,12 @@ test("accepts a well-formed payload with missing keys", () => {
   });
   expect(r.ok).toBe(true);
 });
+
+test("rejects a stay day whose level is out of range or not a half hour", () => {
+  for (const level of [0.5, 17, 7.25, "8"]) {
+    const r = validateImportPayload({ version: EXPORT_VERSION, data: { stayDays: [{ level }] } });
+    expect(r.ok).toBe(false);
+  }
+  const ok = validateImportPayload({ version: EXPORT_VERSION, data: { stayDays: [{ level: 7.5 }] } });
+  expect(ok.ok).toBe(true);
+});

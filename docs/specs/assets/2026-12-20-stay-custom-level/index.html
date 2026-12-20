@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Orbit - Stay custom level and week times mockup</title>
+<style>
+  :root {
+    --page:#0D0E12; --surface:#17181C; --card:#1C1D22; --elev:#23242A;
+    --accent:#5E6AD2; --accent-h:#7C85E0;
+    --t1:#FFFFFF; --t2:#CBD5E1; --t3:#94A3B8; --mute:#64748B;
+    --b1:rgba(255,255,255,.04); --b2:rgba(255,255,255,.06); --b3:rgba(255,255,255,.1);
+    --escape:#C98A7E; --pause:#B8A77F; --done:#8FAE9B;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--t2); font:500 14px/1.45 system-ui,-apple-system,sans-serif; }
+  button { font:inherit; cursor:pointer; color:inherit; }
+  .num { font-variant-numeric:tabular-nums; }
+
+  .demo { position:fixed; bottom:12px; left:50%; transform:translateX(-50%); z-index:100; display:flex; gap:4px; padding:4px; background:#000; border:1px solid var(--b3); border-radius:10px; font-size:12px; }
+  .demo button { background:transparent; border:none; color:var(--mute); border-radius:6px; padding:4px 8px; }
+  .demo button.on { background:var(--elev); color:var(--t2); }
+
+  .stage { display:flex; justify-content:center; padding:24px 12px 80px; }
+  .modal { width:100%; max-width:440px; background:var(--card); border:1px solid var(--b2); border-radius:12px; box-shadow:0 25px 50px rgba(0,0,0,.5); }
+  .mobile .modal { max-width:360px; }
+  .mhead { display:flex; align-items:center; gap:12px; padding:14px 16px; border-bottom:1px solid var(--b1); }
+  .tab { background:var(--elev); border:none; padding:7px 12px; border-radius:8px; color:var(--t1); }
+  .body { padding:20px; }
+
+  .seg { display:flex; background:var(--surface); border:1px solid var(--b1); border-radius:10px; padding:3px; }
+  .seg button { flex:1; background:none; border:none; padding:7px 0; border-radius:7px; color:var(--t3); font-size:13px; }
+  .seg button.on { background:var(--elev); color:var(--t1); }
+  .seg button:disabled { color:#3a3d46; cursor:not-allowed; }
+  .hint { color:var(--mute); font-size:12px; text-align:center; margin-top:8px; min-height:17px; }
+
+  .custom { display:none; gap:8px; margin-top:10px; align-items:center; justify-content:center; }
+  .custom.open { display:flex; }
+  .step { width:34px; height:34px; border-radius:8px; background:var(--surface); border:1px solid var(--b2); color:var(--t2); font-size:16px; }
+  .step:disabled { color:#3a3d46; cursor:not-allowed; }
+  .custom .val { min-width:64px; text-align:center; color:var(--t1); font-weight:600; }
+  .sbtn { background:var(--elev); border:1px solid var(--b2); color:var(--t2); border-radius:8px; padding:7px 14px; font-size:12px; }
+
+  .ring { position:relative; width:220px; height:220px; margin:16px auto 8px; }
+  .ring svg { width:100%; height:100%; transform:rotate(-90deg); }
+  .ring .trk { stroke:var(--elev); }
+  .ring .in { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .ring .tm { color:var(--t1); font-size:40px; font-weight:600; letter-spacing:-1.5px; line-height:1.1; }
+  .ring .tm.dim { color:var(--t3); }
+  .ring .lb { color:var(--t3); font-size:13px; margin-top:4px; }
+  .ring .lb.done { color:var(--done); }
+  .primary { width:100%; margin-top:18px; background:var(--accent); color:#fff; border:none; border-radius:12px; padding:13px; font-weight:600; }
+
+  .week { margin-top:22px; padding-top:18px; border-top:1px solid var(--b1); }
+  .wlab { display:flex; justify-content:space-between; font-size:12px; color:var(--mute); margin-bottom:10px; } .wlab b { color:var(--t2); font-weight:600; font-size:13px; }
+  .hist { display:grid; grid-template-columns:repeat(7,1fr); gap:8px; height:104px; }
+  .col { display:flex; flex-direction:column; align-items:center; gap:4px; background:none; border:none; padding:0; border-radius:8px; }
+  .col .bw { width:100%; max-width:26px; flex:1; display:flex; align-items:flex-end; background:var(--surface); border-radius:6px; overflow:hidden; }
+  .col.sel .bw { outline:1px solid var(--b3); outline-offset:2px; }
+  .col .bw i { display:block; width:100%; background:var(--accent); opacity:.5; }
+  .col .bw i.full { background:var(--done); opacity:1; }
+  .col .t { font-size:11px; color:var(--t3); min-height:15px; }
+  .col .t.full { color:var(--done); }
+  .col small { color:var(--mute); font-size:11px; } .col.sel small { color:var(--t1); }
+  .col em { font-style:normal; font-size:11px; color:var(--escape); min-height:15px; }
+  .detail { margin-top:12px; text-align:center; font-size:12px; color:var(--t3); min-height:17px; }
+  .detail b { color:var(--t1); font-weight:600; } .detail .esc { color:var(--escape); } .detail .ok { color:var(--done); }
+</style>
+</head>
+<body>
+<div id="frame"><div class="stage"><div class="modal">
+  <div class="mhead"><button class="tab">Stay</button></div>
+  <div class="body" id="body"></div>
+</div></div></div>
+
+<div class="demo">
+  <button id="dD" class="on" onclick="setMobile(false)">Desktop 440</button>
+  <button id="dM" onclick="setMobile(true)">Mobile 360</button>
+  <button id="dS" onclick="started=!started;this.classList.toggle('on',started);render()">Started</button>
+</div>
+
+<script>
+const PRESETS=[{h:6,t:'Out a lot today'},{h:8,t:'Hanging out today'},{h:12,t:'Home all day'}];
+const MIN=1,MAX=16,STEP=0.5;
+const C=2*Math.PI*46;
+let level=7.5, draft=7.5, customOpen=false, started=false, sel=6;
+// [weekday, level h, stayed h, escapes, state]  state: done | closed | idle | today
+const PAST=[['Mon',12,12,0,'done'],['Tue',8,6.2,3,'closed'],['Wed',8,8,1,'done'],['Thu',6,0,0,'idle'],['Fri',12,9.5,4,'closed'],['Sat',7.5,7.5,2,'done']];
+const stayedToday=2.75;
+
+const lv=h=>{const H=Math.floor(h),M=Math.round((h-H)*60);return M?`${H}h${String(M).padStart(2,'0')}`:`${H}h`;};
+const short=h=>{const m=Math.floor(h*60),H=Math.floor(m/60),M=m%60;return H?(M?`${H}h${String(M).padStart(2,"0")}`:`${H}h`):`${M}m`;};
+const clock=x=>{x=Math.max(0,Math.round(x));const H=Math.floor(x/3600),M=Math.floor(x%3600/60),S=x%60;return `${H}:${String(M).padStart(2,'0')}:${String(S).padStart(2,'0')}`;};
+
+function pick(h){ if(started&&h>level)return; level=h; customOpen=false; render(); }
+function openCustom(){ draft=level; customOpen=!customOpen; render(); }
+function stepBy(d){ const cap=started?level:MAX; draft=Math.min(cap,Math.max(MIN,draft+d)); render(); }
+function setCustom(){ level=draft; customOpen=false; render(); }
+
+function render(){
+  const isPreset=PRESETS.some(p=>p.h===level);
+  const days=[...PAST,['Today',level,stayedToday,1,'today']];
+  const reached=days.filter(d=>d[2]>=d[1]).length;
+  const [wd,l,h,e,state]=days[sel];
+  const detail = state==='idle'
+    ? `<b>${wd}</b> · not started`
+    : `<b>${wd}</b> · ${short(h)} of ${lv(l)}${e?` · <span class="esc">${e} escape${e===1?'':'s'}</span>`:''}`
+      + (h>=l?` · <span class="ok">reached</span>`:state==='closed'?' · closed':'');
+  body.innerHTML=`
+    <div class="seg">${PRESETS.map(p=>`<button class="${p.h===level&&!customOpen?'on':''}" ${started&&p.h>level?'disabled':''} onclick="pick(${p.h})">${p.h}h</button>`).join('')}
+      <button class="${!isPreset||customOpen?'on':''}" onclick="openCustom()">${isPreset?'Custom':lv(level)}</button></div>
+    <div class="custom ${customOpen?'open':''}">
+      <button class="step" ${draft<=MIN?'disabled':''} onclick="stepBy(-STEP)">−</button>
+      <span class="val num">${lv(draft)}</span>
+      <button class="step" ${draft>=(started?level:MAX)?'disabled':''} onclick="stepBy(STEP)">+</button>
+      <button class="sbtn" onclick="setCustom()">Set</button></div>
+    <div class="hint">${isPreset?PRESETS.find(p=>p.h===level).t:''}</div>
+    <div class="ring"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="46" fill="none" stroke-width="3"/>
+      <circle cx="50" cy="50" r="46" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-(started?stayedToday/level:0))}"/></svg>
+      <div class="in"><div class="tm num ${started?'':'dim'}">${clock((level-(started?stayedToday:0))*3600)}</div><div class="lb">${started?'staying':`of ${lv(level)}`}</div></div></div>
+    ${started?'':'<button class="primary">Start</button>'}
+    <div class="week"><div class="wlab"><b>This week</b><span>${reached} of 7 reached</span></div>
+    <div class="hist">${days.map(([d,l,h,e,st],i)=>`<button class="col ${i===sel?'sel':''}" onmouseenter="if(sel!==${i}){sel=${i};render()}" onclick="sel=${i};render()">
+      <em class="num">${e||''}</em>
+      <div class="bw"><i class="${h>=l?'full':''}" style="height:${Math.min(100,h/l*100)}%"></i></div>
+      <span class="t num ${h>=l?'full':''}">${st==='idle'?'':short(h)}</span>
+      <small>${d}</small></button>`).join('')}</div>
+    <div class="detail num">${detail}</div></div>`;
+}
+function setMobile(m){ frame.className=m?'mobile':''; dD.classList.toggle('on',!m); dM.classList.toggle('on',m); }
+render();
+</script>
+</body>
+</html>

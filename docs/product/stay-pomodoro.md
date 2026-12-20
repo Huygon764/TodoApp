@@ -6,7 +6,9 @@ cycle. Neither is linked to Discipline.
 
 ## Stay
 
-One level per day: 6h, 8h or 12h (default 8h).
+One level per day: 6h, 8h, 12h, or Custom (1h to 16h in half-hour steps, set
+with a stepper). A level reads "8h" or "7h30". A new day starts at the level of
+the most recent earlier day, or 8h when there is none.
 
 - Before Start the level changes freely.
 - After Start it can only go down. Going down to or below the time already
@@ -19,7 +21,7 @@ Start counts down from the level. Pause asks why:
 - **Out**: not counted; its time is summed and shown as "out".
 
 Pause is manual; Resume continues. At zero the day is done, `rest-start` plays
-once and a toast says, with the day's level and escape count, "Stay done. 8h,
+once and a toast says, with the day's level and escape count, "Stay done. 7h30,
 2 escapes." ("1 escape." for one).
 
 ## Day boundary
@@ -30,11 +32,13 @@ midnight, it keeps the time stayed and its escapes, is not done, and reads as
 closed. The close is applied when the server next reads the state, not at
 midnight itself. A running day that reached zero before midnight is done at
 that instant, not closed. Past days are read-only. A new day starts not
-started at 8h.
+started.
 
 The Stay tab shows this week, Monday to today: one column per day filled by the
-share of its level stayed, the escape count above it when above zero, and
-"N of 7 reached" (N is the number of days reached).
+share of its level stayed, the escape count above it when above zero, the time
+stayed under it ("6h12"), and "N of 7 reached" (N is the number of days
+reached). Tapping or hovering a column selects it (today at first); a line
+under the chart reads e.g. "Tue · 6h12 of 8h · 3 escapes · closed".
 
 ## Pomodoro
 
